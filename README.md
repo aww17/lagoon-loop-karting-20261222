@@ -1,8 +1,8 @@
 # Lagoon Loop Karting
 
 [![Contest](https://make.fun/badge/best-kart-racer-game-20261222-1600.svg)](https://make.fun/c/best-kart-racer-game-20261222-1600)
-[![Rank](https://make.fun/badge/aww17/lagoon-loop-karting-20261222/rank.svg)](https://make.fun/c/best-kart-racer-game-20261222-1600)
-[![Reward](https://make.fun/badge/aww17/lagoon-loop-karting-20261222/reward.svg)](https://make.fun/c/best-kart-racer-game-20261222-1600)
+[![Rank](https://make.fun/badge/best-kart-racer-game-20261222-1600/aww17/lagoon-loop-karting-20261222/rank.svg)](https://make.fun/c/best-kart-racer-game-20261222-1600)
+[![Reward](https://make.fun/badge/best-kart-racer-game-20261222-1600/aww17/lagoon-loop-karting-20261222/reward.svg)](https://make.fun/c/best-kart-racer-game-20261222-1600)
 
 A top-down kart racer on a sandy island ring around a turquoise lagoon.
 Eight racers, three laps, and gift pods scattered across the asphalt that
