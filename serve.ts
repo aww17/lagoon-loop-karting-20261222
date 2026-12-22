@@ -1,48 +1,48 @@
-// Tiny static server for local play-testing: `node serve.ts` serves game/
-// on http://localhost:8080 (Node 22, standard library only). Development
-// convenience, not part of the judged game.
-import { createReadStream, statSync } from 'node:fs';
+// Minimal static file server for local playtesting and screenshot capture.
+// Serves this directory so the game lives at /game/index.html and the
+// ?shot=grid|race|final|finish modes can be captured headlessly.
+//
+//   node serve.ts          (PORT env var overrides the default 8123)
+
 import { createServer } from 'node:http';
-import { extname, join, normalize, resolve, sep } from 'node:path';
+import { readFile } from 'node:fs/promises';
+import { dirname, extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = resolve(fileURLToPath(new URL('./game', import.meta.url)));
-const portArg = process.argv.indexOf('--port');
-const port = portArg === -1 ? 8080 : Number(process.argv[portArg + 1]) || 8080;
-const MIME: Record<string, string> = {
+const root = dirname(fileURLToPath(import.meta.url));
+const port = Number(process.env.PORT || 8123);
+
+const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
-  '.png': 'image/png',
   '.jpg': 'image/jpeg',
+  '.png': 'image/png',
   '.svg': 'image/svg+xml',
+  '.md': 'text/markdown; charset=utf-8',
 };
 
-createServer((request, response) => {
-  const url = new URL(request.url ?? '/', 'http://localhost');
-  let pathname = decodeURIComponent(url.pathname);
-  if (pathname.endsWith('/')) pathname += 'index.html';
-  const file = resolve(join(root, normalize(pathname)));
-  if (file !== root && !file.startsWith(root + sep)) {
-    response.writeHead(403).end('forbidden');
-    return;
-  }
-  let size: number;
+const server = createServer(async (req, res) => {
   try {
-    const stats = statSync(file);
-    if (!stats.isFile()) throw new Error('not a file');
-    size = stats.size;
+    const url = new URL(req.url || '/', 'http://localhost');
+    let path = decodeURIComponent(url.pathname);
+    if (path.endsWith('/')) path += 'index.html';
+    const filePath = join(root, normalize(path).replace(/^(\.\.[/\\])+/, ''));
+    if (!filePath.startsWith(root)) throw new Error('outside root');
+    const body = await readFile(filePath);
+    res.writeHead(200, {
+      'content-type': MIME[extname(filePath)] || 'application/octet-stream',
+      'cache-control': 'no-store',
+    });
+    res.end(body);
   } catch {
-    response.writeHead(404).end('not found');
-    return;
+    res.writeHead(404, { 'content-type': 'text/plain' });
+    res.end('not found');
   }
-  response.writeHead(200, {
-    'content-type': MIME[extname(file).toLowerCase()] ?? 'application/octet-stream',
-    'content-length': size,
-    'cache-control': 'no-store',
-  });
-  createReadStream(file).pipe(response);
-}).listen(port, '127.0.0.1', () => {
-  console.log(`Lagoon Loop Karting is on http://localhost:${port}`);
+});
+
+server.listen(port, () => {
+  console.log(`Lagoon Loop Karting dev server: http://localhost:${port}/game/index.html`);
 });
